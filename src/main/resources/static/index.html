@@ -3,341 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HealthHub Dashboard</title>
-
+    <title>Home | HealthHub</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<div class="container">
+<!-- Header and Nav -->
+<script src="js/layout.js"></script>
 
-    <header>
-        <h1>HealthHub Dashboard</h1>
-        <p>Manage Users, Appointments, Medications, Providers, and Health Logs</p>
-    </header>
+<main class="page">
 
-    <!-- USERS -->
+    <h1 class="view-title">Home</h1>
+    <p class="view-subtitle">Your health at a glance.</p>
 
-    <section class="card">
-
-        <h2>Users</h2>
-
-        <div class="form-group">
-
-            <input
-                    type="text"
-                    id="userName"
-                    placeholder="Name">
-
-            <input
-                    type="email"
-                    id="userEmail"
-                    placeholder="Email">
-
-            <button onclick="createUser()">
-                Add User
-            </button>
-
-            <button onclick="loadUsers()">
-                Refresh
-            </button>
-
+    <div class="card">
+        <h2>Upcoming Appointments</h2>
+        <div id="homeAppointments" class="placeholder-box">Loading…</div>
+        <div class="card-actions">
+            <a href="appointments.html" class="btn"><span aria-hidden="true">+</span> Add New</a>
         </div>
+    </div>
 
-        <table>
+    <div class="card">
+        <h2>Recent Updates</h2>
+        <ul id="homeUpdates" class="update-list">
+            <li class="muted">Loading…</li>
+        </ul>
+    </div>
 
-            <thead>
-            <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
+</main>
 
-            <tbody id="userTable">
-            </tbody>
-
-        </table>
-
-        <div id="editUserPanel" class="edit-panel">
-
-            <h3>Edit User</h3>
-
-            <input
-                    type="hidden"
-                    id="editUserId">
-
-            <label for="editUserName">
-                Name
-            </label>
-
-            <input
-                    type="text"
-                    id="editUserName">
-
-            <label for="editUserEmail">
-                Email
-            </label>
-
-            <input
-                    type="email"
-                    id="editUserEmail">
-
-            <div class="button-row">
-
-                <button onclick="saveUserChanges()">
-                    Save Changes
-                </button>
-
-                <button onclick="closeEditUser()">
-                    Cancel
-                </button>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- APPOINTMENTS -->
-
-    <section class="card">
-
-        <h2>Appointments</h2>
-
-        <div class="form-group">
-
-            <input
-                    type="datetime-local"
-                    id="appointmentDateTime">
-
-            <input
-                    type="text"
-                    id="appointmentLocation"
-                    placeholder="Location">
-
-            <input
-                    type="text"
-                    id="appointmentNotes"
-                    placeholder="Notes">
-
-            <input
-                    type="text"
-                    id="appointmentUserId"
-                    placeholder="User ID">
-
-            <button onclick="createAppointment()">
-                Add Appointment
-            </button>
-
-            <button onclick="loadAppointments()">
-                Refresh
-            </button>
-
-        </div>
-
-        <table>
-
-            <thead>
-            <tr>
-                <th>Date/Time</th>
-                <th>Location</th>
-                <th>Notes</th>
-                <th>User ID</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-
-            <tbody id="appointmentTable">
-            </tbody>
-
-        </table>
-
-    </section>
-
-    <!-- MEDICATIONS -->
-
-    <section class="card">
-
-        <h2>Medications</h2>
-
-        <div class="form-group">
-
-            <input
-                    type="text"
-                    id="medicationName"
-                    placeholder="Medication Name">
-
-            <input
-                    type="text"
-                    id="medicationDosage"
-                    placeholder="Dosage">
-
-            <input
-                    type="text"
-                    id="medicationRefill"
-                    placeholder="Refill Schedule">
-
-            <input
-                    type="text"
-                    id="medicationInstructions"
-                    placeholder="Instructions">
-
-            <input
-                    type="text"
-                    id="medicationUserId"
-                    placeholder="User ID">
-
-            <button onclick="createMedication()">
-                Add Medication
-            </button>
-
-            <button onclick="loadMedications()">
-                Refresh
-            </button>
-
-        </div>
-
-        <table>
-
-            <thead>
-            <tr>
-                <th>Name</th>
-                <th>Dosage</th>
-                <th>Refill Schedule</th>
-                <th>User ID</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-
-            <tbody id="medicationTable">
-            </tbody>
-
-        </table>
-
-    </section>
-
-    <!-- PROVIDERS -->
-
-    <section class="card">
-
-        <h2>Providers</h2>
-
-        <div class="form-group">
-
-            <input
-                    type="text"
-                    id="providerName"
-                    placeholder="Provider Name">
-
-            <input
-                    type="text"
-                    id="providerSpecialty"
-                    placeholder="Specialty">
-
-            <input
-                    type="text"
-                    id="providerContact"
-                    placeholder="Contact Info">
-
-            <input
-                    type="text"
-                    id="providerUserId"
-                    placeholder="User ID">
-
-            <button onclick="createProvider()">
-                Add Provider
-            </button>
-
-            <button onclick="loadProviders()">
-                Refresh
-            </button>
-
-        </div>
-
-        <table>
-
-            <thead>
-            <tr>
-                <th>Name</th>
-                <th>Specialty</th>
-                <th>Contact</th>
-                <th>User ID</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-
-            <tbody id="providerTable">
-            </tbody>
-
-        </table>
-
-    </section>
-
-    <!-- HEALTH LOGS -->
-
-    <section class="card">
-
-        <h2>Health Logs</h2>
-
-        <div class="form-group">
-
-            <input
-                    type="text"
-                    id="healthCondition"
-                    placeholder="Condition">
-
-            <input
-                    type="text"
-                    id="healthSymptoms"
-                    placeholder="Symptoms">
-
-            <input
-                    type="text"
-                    id="healthFamilyHistory"
-                    placeholder="Family History">
-
-            <input
-                    type="text"
-                    id="healthUserId"
-                    placeholder="User ID">
-
-            <button onclick="createHealthLog()">
-                Add Health Log
-            </button>
-
-            <button onclick="loadHealthLogs()">
-                Refresh
-            </button>
-
-        </div>
-
-        <table>
-
-            <thead>
-            <tr>
-                <th>Condition</th>
-                <th>Symptoms</th>
-                <th>Family History</th>
-                <th>User ID</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-
-            <tbody id="healthLogTable">
-            </tbody>
-
-        </table>
-
-    </section>
-
-</div>
-
-<script src="js/users.js"></script>
-<script src="js/appointments.js"></script>
-<script src="js/medications.js"></script>
-<script src="js/providers.js"></script>
-<script src="js/healthlogs.js"></script>
+<script src="js/app.js"></script>
 
 </body>
 </html>
