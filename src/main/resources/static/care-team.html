@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Care Team | HealthHub</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Header and Nav -->
+<script src="js/layout.js"></script>
+
+<main class="page">
+
+    <h1 class="view-title">My Care Team</h1>
+    <p class="view-subtitle">The doctors and specialists looking after you.</p>
+
+    <div class="card">
+        <div id="providerGrid" class="tile-grid">
+            <div class="empty-state">No providers on your care team yet.</div>
+        </div>
+
+        <div class="card-actions">
+            <button class="btn" onclick="toggleForm('providerForm')"><span aria-hidden="true">+</span> Add New</button>
+        </div>
+        <div id="providerForm" class="add-form">
+            <h3>Add a Provider</h3>
+            <div class="form-grid">
+                <label>Name
+                    <input type="text" id="providerName" placeholder="Dr. Jane Smith">
+                </label>
+                <label>Specialty
+                    <input type="text" id="providerSpecialty" placeholder="Cardiology">
+                </label>
+                <label>Contact Info
+                    <input type="text" id="providerContact" placeholder="555-0100 or email">
+                </label>
+            </div>
+            <input type="hidden" id="providerUserId">
+            <div class="button-row">
+                <button class="btn" onclick="createProvider()">Save Provider</button>
+                <button class="btn btn-secondary" onclick="toggleForm('providerForm')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script src="js/app.js"></script>
+<script src="js/providers.js"></script>
+
+</body>
+</html>
