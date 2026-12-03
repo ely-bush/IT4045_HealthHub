@@ -8,6 +8,7 @@ import com.healthhub.healthhub.repositories.MedicationRepository;
 import com.healthhub.healthhub.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,6 +21,16 @@ public class MedicationService {
     private final UserRepository userRepository;
     private final MedicationMapper medicationMapper;
 
+    public enum UpdateStatus { UPDATED, MEDICATION_NOT_FOUND, USER_NOT_FOUND }
+
+    public record UpdateResult(UpdateStatus status, MedicationDto medication) {
+        static UpdateResult of(UpdateStatus status) {
+            return new UpdateResult(status, null);
+        }
+    }
+
+    // All medications, or only one user's medications when userId is given
+    @Transactional(readOnly = true)
     public List<MedicationDto> getAllMedications(UUID userId) {
         List<Medication> medications = userId == null
                 ? medicationRepository.findAll()
@@ -27,40 +38,39 @@ public class MedicationService {
         return medications.stream().map(medicationMapper::toDto).toList();
     }
 
+    @Transactional(readOnly = true)
     public Optional<MedicationDto> getMedicationById(UUID id) {
         return medicationRepository.findById(id).map(medicationMapper::toDto);
     }
 
+    // Empty result means the userId was missing or doesn't match a user
+    @Transactional
     public Optional<MedicationDto> createMedication(MedicationDto medicationDto) {
-        Optional<User> user = userRepository.findById(medicationDto.getUserId());
-        if (user.isEmpty()) {
-            return Optional.empty();
-        }
-
-        Medication medication = medicationMapper.toEntity(medicationDto);
-        medication.setUser(user.get());
-        return Optional.of(medicationMapper.toDto(medicationRepository.save(medication)));
+        return findUser(medicationDto.getUserId()).map(user -> {
+            Medication medication = medicationMapper.toEntity(medicationDto);
+            medication.setUser(user);
+            return medicationMapper.toDto(medicationRepository.save(medication));
+        });
     }
 
+    @Transactional
     public UpdateResult updateMedication(UUID id, MedicationDto medicationDto) {
-        Optional<Medication> existingMedication = medicationRepository.findById(id);
-        if (existingMedication.isEmpty()) {
-            return new UpdateResult(UpdateStatus.MEDICATION_NOT_FOUND, null);
+        Optional<Medication> existing = medicationRepository.findById(id);
+        if (existing.isEmpty()) {
+            return UpdateResult.of(UpdateStatus.MEDICATION_NOT_FOUND);
         }
-
-        Optional<User> user = userRepository.findById(medicationDto.getUserId());
+        Optional<User> user = findUser(medicationDto.getUserId());
         if (user.isEmpty()) {
-            return new UpdateResult(UpdateStatus.USER_NOT_FOUND, null);
+            return UpdateResult.of(UpdateStatus.USER_NOT_FOUND);
         }
-
-        Medication medication = existingMedication.get();
+        Medication medication = existing.get();
         medicationMapper.update(medicationDto, medication);
         medication.setUser(user.get());
-        return new UpdateResult(
-                UpdateStatus.UPDATED,
+        return new UpdateResult(UpdateStatus.UPDATED,
                 medicationMapper.toDto(medicationRepository.save(medication)));
     }
 
+    @Transactional
     public boolean deleteMedication(UUID id) {
         if (!medicationRepository.existsById(id)) {
             return false;
@@ -69,12 +79,7 @@ public class MedicationService {
         return true;
     }
 
-    public enum UpdateStatus {
-        UPDATED,
-        MEDICATION_NOT_FOUND,
-        USER_NOT_FOUND
-    }
-
-    public record UpdateResult(UpdateStatus status, MedicationDto medication) {
+    private Optional<User> findUser(UUID userId) {
+        return userId == null ? Optional.empty() : userRepository.findById(userId);
     }
 }
