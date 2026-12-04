@@ -11,6 +11,23 @@
 
 <div class="container">
 
+    <!-- Auth Bar/ Login Panel -->
+    <div id="auth-bar" class="auth-panel">
+        <!-- Shown when NOT logged in -->
+        <form id="login-form">
+            <input type="email" id="login-email" placeholder="Email" required />
+            <input type="password" id="login-password" placeholder="Password" required />
+            <button type="submit">Log In</button>
+            <span id="login-error" class="error-text"></span>
+        </form>
+
+        <!-- Shown when logged in -->
+        <div id="user-session-info" style="display: none;">
+            <span>Signed in as <strong id="current-user-name"></strong></span>
+            <button type="button" id="logout-btn">Log Out</button>
+        </div>
+    </div>
+
     <header>
         <h1>HealthHub Dashboard</h1>
         <p>Manage Users, Appointments, Medications, Providers, and Health Logs</p>
@@ -333,6 +350,7 @@
 
 </div>
 
+<script src="js/auth.js"></script>
 <script src="js/users.js"></script>
 <script src="js/appointments.js"></script>
 <script src="js/medications.js"></script>
