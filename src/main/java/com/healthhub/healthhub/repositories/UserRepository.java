@@ -8,4 +8,11 @@ import java.util.UUID;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
+    /**
+     * Finds a user by email address.
+     *
+     * @param email the user's email address
+     * @return an {@link Optional} containing the matching {@link User}, or empty if not found
+     */
+    Optional<User> findByEmail(String email);
 }

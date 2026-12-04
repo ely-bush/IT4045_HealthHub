@@ -27,6 +27,10 @@ public class User {
     @Column(name = "email", length = 255, unique = true, nullable = false)
     private String email;
 
+    @ToString.Exclude
+    @Column(name = "password", length = 255, nullable = false)
+    private String password;
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     @ToString.Exclude
