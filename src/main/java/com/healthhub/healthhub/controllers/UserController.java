@@ -1,7 +1,9 @@
 package com.healthhub.healthhub.controllers;
 
+import com.healthhub.healthhub.dtos.ChangePasswordRequest;
 import com.healthhub.healthhub.dtos.UserDto;
 import com.healthhub.healthhub.services.UserService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -9,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -52,5 +55,26 @@ public class UserController {
         return userService.deleteUser(id)
                 ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();
+    }
+
+    //Change user password
+    @PostMapping("/{id}/change-password")
+    public ResponseEntity<?> changePassword(
+            @PathVariable UUID id,
+            @RequestBody ChangePasswordRequest request,
+            HttpSession session) {
+        UserDto loggedInUser = (UserDto) session.getAttribute(AuthController.SESSION_USER_KEY);
+        if (loggedInUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Not logged in"));
+        }
+        if (!loggedInUser.getId().equals(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Cannot change another user's password"));
+        }
+        boolean updated = userService.changePassword(id, request.getOldPassword(), request.getNewPassword());
+        if (!updated) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Current password is incorrect or new password is blank"));
+        }
+        return ResponseEntity.noContent().build();
     }
 }

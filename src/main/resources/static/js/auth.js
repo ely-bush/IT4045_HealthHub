@@ -159,4 +159,48 @@
         checkSession,
         getCurrentUser
     };
+
+    const toggleChangePwBtn = document.getElementById("toggle-change-password-btn");
+    const changePwForm = document.getElementById("change-password-form");
+    const changePwMsg = document.getElementById("change-password-message");
+
+    if (toggleChangePwBtn && changePwForm) {
+        toggleChangePwBtn.addEventListener("click", () => {
+            changePwForm.style.display = changePwForm.style.display === "none" ? "" : "none";
+            if (changePwMsg) {
+                changePwMsg.textContent = "";
+            }
+        });
+    }
+
+    if (changePwForm) {
+        changePwForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!currentUser || !currentUser.id) {
+                return;
+            }
+            const oldPassword = document.getElementById("old-password")?.value || "";
+            const newPassword = document.getElementById("new-password")?.value || "";
+
+            const response = await fetch(`/users/${currentUser.id}/change-password`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ oldPassword, newPassword })
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                if (changePwMsg) {
+                    changePwMsg.textContent = data.error || "Could not update password.";
+                }
+                return;
+            }
+
+            changePwForm.reset();
+            if (changePwMsg) {
+                changePwMsg.textContent = "Password updated.";
+            }
+        });
+    }
 })();

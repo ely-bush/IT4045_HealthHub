@@ -24,7 +24,14 @@
         <!-- Shown when logged in -->
         <div id="user-session-info" style="display: none;">
             <span>Signed in as <strong id="current-user-name"></strong></span>
+            <button type="button" id="toggle-change-password-btn">Change Password</button>
             <button type="button" id="logout-btn">Log Out</button>
+            <form id="change-password-form" style="display: none; margin-top: 8px;">
+                <input type="password" id="old-password" placeholder="Current Password" required />
+                <input type="password" id="new-password" placeholder="New Password" required />
+                <button type="submit">Update Password</button>
+                <span id="change-password-message"></span>
+            </form>
         </div>
     </div>
 
@@ -50,6 +57,12 @@
                     type="email"
                     id="userEmail"
                     placeholder="Email">
+
+            <input
+                    type="password"
+                    id="userPassword"
+                    placeholder="Password"
+                    required>
 
             <button onclick="createUser()">
                 Add User

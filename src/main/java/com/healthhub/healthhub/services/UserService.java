@@ -61,16 +61,16 @@ public class UserService {
     }
 
     /**
-     * Creates a new user record and assigns a default password when none is provided.
+     * Creates a new user record with a required user-provided password.
      *
-     * @param userDto incoming user data
+     * @param userDto incoming user data including password
      * @return the persisted {@link UserDto}
+     * @throws IllegalArgumentException if password is null or blank
      */
     public UserDto createUser(UserDto userDto) {
         User user = userMapper.toEntity(userDto);
-        // Ensure a non-null password exists when creating users via basic payloads
         if (user.getPassword() == null || user.getPassword().isBlank()) {
-            user.setPassword(DEFAULT_PASSWORD);
+            throw new IllegalArgumentException("Password is required");
         }
         return userMapper.toDto(userRepository.save(user));
     }
@@ -101,5 +101,27 @@ public class UserService {
         }
         userRepository.deleteById(id);
         return true;
+    }
+
+    /**
+     * Changes a user's password after verifying their current password.
+     *
+     * @param id the user's UUID
+     * @param oldPassword the current password to verify
+     * @param newPassword the new password to save
+     * @return {@code true} if updated, or {@code false} if the user does not exist or {@code oldPassword} does not match
+     */
+    public boolean changePassword(UUID id, String oldPassword, String newPassword) {
+        if (oldPassword == null || newPassword == null || newPassword.isBlank()) {
+            return false;
+        }
+        return userRepository.findById(id)
+                .filter(user -> oldPassword.equals(user.getPassword()))
+                .map(user -> {
+                    user.setPassword(newPassword);
+                    userRepository.save(user);
+                    return true;
+                })
+                .orElse(false);
     }
 }

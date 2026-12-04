@@ -61,6 +61,11 @@ async function createUser() {
     const email =
         document.getElementById('userEmail').value.trim();
 
+    const passwordInput =
+        document.getElementById('userPassword');
+
+    const password = passwordInput ? passwordInput.value : '';
+
     if (!name) {
 
         alert('Name is required.');
@@ -75,9 +80,17 @@ async function createUser() {
         return;
     }
 
+    if (!password || !password.trim()) {
+
+        alert('Password is required.');
+
+        return;
+    }
+
     const user = {
         name,
-        email
+        email,
+        password
     };
 
     try {
@@ -100,6 +113,9 @@ async function createUser() {
 
         document.getElementById('userName').value = '';
         document.getElementById('userEmail').value = '';
+        if (passwordInput) {
+            passwordInput.value = '';
+        }
 
         loadUsers();
 
