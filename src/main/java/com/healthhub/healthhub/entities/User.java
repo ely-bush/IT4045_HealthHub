@@ -7,6 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * JPA entity representing an application user in the {@code users} table,
+ * including authentication credentials and owned health records.
+ */
 @Entity
 @Table(name = "users")
 @Getter

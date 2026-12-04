@@ -6,6 +6,9 @@ import jakarta.validation.constraints.Pattern;
 import lombok.*;
 import java.util.UUID;
 
+/**
+ * Data transfer object representing public user details without exposing the password.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
