@@ -7,6 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * JPA entity representing an application user in the {@code users} table,
+ * including authentication credentials and owned health records.
+ */
 @Entity
 @Table(name = "users")
 @Getter
@@ -26,6 +30,10 @@ public class User {
 
     @Column(name = "email", length = 255, unique = true, nullable = false)
     private String email;
+
+    @ToString.Exclude
+    @Column(name = "password", length = 255, nullable = false)
+    private String password;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
