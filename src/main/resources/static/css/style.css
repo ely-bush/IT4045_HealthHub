@@ -512,6 +512,7 @@ tbody tr:last-child td {
 
 input[type="text"],
 input[type="email"],
+input[type="password"],
 input[type="datetime-local"] {
     padding: 11px 12px;
     border: 1px solid #d5dfdf;
@@ -522,6 +523,45 @@ input[type="datetime-local"] {
     font-weight: 400;
     color: var(--text);
     transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login-page {
+    max-width: 520px;
+    padding-top: 12vh;
+}
+
+.login-page > .logo {
+    display: inline-block;
+    margin-bottom: 24px;
+}
+
+.login-card h1 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+}
+
+.login-card > p {
+    color: var(--muted);
+    margin: 0 0 24px;
+}
+
+.login-card form {
+    display: grid;
+    gap: 10px;
+}
+
+.login-card label {
+    font-weight: 600;
+}
+
+.login-card .btn {
+    margin-top: 8px;
+}
+
+.login-error {
+    min-height: 1.25em;
+    margin: 0;
+    color: var(--danger);
 }
 
 input::placeholder {

@@ -11,33 +11,11 @@
 
 <div class="container">
 
-    <!-- Auth Bar/ Login Panel -->
-    <div id="auth-bar" class="auth-panel">
-        <!-- Shown when NOT logged in -->
-        <form id="login-form">
-            <input type="email" id="login-email" placeholder="Email" required />
-            <input type="password" id="login-password" placeholder="Password" required />
-            <button type="submit">Log In</button>
-            <span id="login-error" class="error-text"></span>
-        </form>
-
-        <!-- Shown when logged in -->
-        <div id="user-session-info" style="display: none;">
-            <span>Signed in as <strong id="current-user-name"></strong></span>
-            <button type="button" id="toggle-change-password-btn">Change Password</button>
-            <button type="button" id="logout-btn">Log Out</button>
-            <form id="change-password-form" style="display: none; margin-top: 8px;">
-                <input type="password" id="old-password" placeholder="Current Password" required />
-                <input type="password" id="new-password" placeholder="New Password" required />
-                <button type="submit">Update Password</button>
-                <span id="change-password-message"></span>
-            </form>
-        </div>
-    </div>
-
     <header>
-        <h1>HealthHub Dashboard</h1>
-        <p>Manage Users, Appointments, Medications, Providers, and Health Logs</p>
+        <h1>HealthHub Admin Dashboard</h1>
+        <p>Administrative management for users, appointments, medications, providers, and health logs.</p>
+        <a href="appointments.html">Go to Patient Portal</a>
+        <p>Signed in as <strong id="currentUserLink"></strong> <button type="button" id="logout-btn">Log Out</button></p>
     </header>
 
     <!-- USERS -->
@@ -51,12 +29,14 @@
             <input
                     type="text"
                     id="userName"
-                    placeholder="Name">
+                    placeholder="Name"
+                    required>
 
             <input
                     type="email"
                     id="userEmail"
-                    placeholder="Email">
+                    placeholder="Email"
+                    required>
 
             <input
                     type="password"
@@ -64,11 +44,11 @@
                     placeholder="Password"
                     required>
 
-            <button onclick="createUser()">
+            <button type="button" onclick="createUser()">
                 Add User
             </button>
 
-            <button onclick="loadUsers()">
+            <button type="button" onclick="loadUsers()">
                 Refresh
             </button>
 
@@ -115,11 +95,11 @@
 
             <div class="button-row">
 
-                <button onclick="saveUserChanges()">
+                <button type="button" onclick="saveUserChanges()">
                     Save Changes
                 </button>
 
-                <button onclick="closeEditUser()">
+                <button type="button" onclick="closeEditUser()">
                     Cancel
                 </button>
 
@@ -139,12 +119,14 @@
 
             <input
                     type="datetime-local"
-                    id="appointmentDateTime">
+                    id="appointmentDateTime"
+                    required>
 
             <input
                     type="text"
                     id="appointmentLocation"
-                    placeholder="Location">
+                    placeholder="Location"
+                    required>
 
             <input
                     type="text"
@@ -152,15 +134,16 @@
                     placeholder="Notes">
 
             <input
-                    type="text"
-                    id="appointmentUserId"
-                    placeholder="User ID">
+                    type="email"
+                    id="appointmentUserEmail"
+                    placeholder="User Email"
+                    required>
 
-            <button onclick="createAppointment()">
+            <button type="button" onclick="createAppointment()">
                 Add Appointment
             </button>
 
-            <button onclick="loadAppointments()">
+            <button type="button" onclick="loadAppointments()">
                 Refresh
             </button>
 
@@ -196,12 +179,14 @@
             <input
                     type="text"
                     id="medicationName"
-                    placeholder="Medication Name">
+                    placeholder="Medication Name"
+                    required>
 
             <input
                     type="text"
                     id="medicationDosage"
-                    placeholder="Dosage">
+                    placeholder="Dosage"
+                    required>
 
             <input
                     type="text"
@@ -214,15 +199,16 @@
                     placeholder="Instructions">
 
             <input
-                    type="text"
-                    id="medicationUserId"
-                    placeholder="User ID">
+                    type="email"
+                    id="medicationUserEmail"
+                    placeholder="User Email"
+                    required>
 
-            <button onclick="createMedication()">
+            <button type="button" onclick="createMedication()">
                 Add Medication
             </button>
 
-            <button onclick="loadMedications()">
+            <button type="button" onclick="loadMedications()">
                 Refresh
             </button>
 
@@ -258,7 +244,8 @@
             <input
                     type="text"
                     id="providerName"
-                    placeholder="Provider Name">
+                    placeholder="Provider Name"
+                    required>
 
             <input
                     type="text"
@@ -271,15 +258,16 @@
                     placeholder="Contact Info">
 
             <input
-                    type="text"
-                    id="providerUserId"
-                    placeholder="User ID">
+                    type="email"
+                    id="providerUserEmail"
+                    placeholder="User Email"
+                    required>
 
-            <button onclick="createProvider()">
+            <button type="button" onclick="createProvider()">
                 Add Provider
             </button>
 
-            <button onclick="loadProviders()">
+            <button type="button" onclick="loadProviders()">
                 Refresh
             </button>
 
@@ -315,7 +303,8 @@
             <input
                     type="text"
                     id="healthCondition"
-                    placeholder="Condition">
+                    placeholder="Condition"
+                    required>
 
             <input
                     type="text"
@@ -328,15 +317,16 @@
                     placeholder="Family History">
 
             <input
-                    type="text"
-                    id="healthUserId"
-                    placeholder="User ID">
+                    type="email"
+                    id="healthUserEmail"
+                    placeholder="User Email"
+                    required>
 
-            <button onclick="createHealthLog()">
+            <button type="button" onclick="createHealthLog()">
                 Add Health Log
             </button>
 
-            <button onclick="loadHealthLogs()">
+            <button type="button" onclick="loadHealthLogs()">
                 Refresh
             </button>
 

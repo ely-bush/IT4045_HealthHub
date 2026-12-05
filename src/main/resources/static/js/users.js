@@ -1,6 +1,10 @@
 async function loadUsers() {
 
     try {
+        const user = await window.HealthHubAuth.requireAuth();
+        if (!user) {
+            return;
+        }
 
         const response = await fetch('/users');
 
@@ -54,6 +58,10 @@ async function loadUsers() {
 }
 
 async function createUser() {
+    const currentUser = await window.HealthHubAuth.requireAuth();
+    if (!currentUser) {
+        return;
+    }
 
     const name =
         document.getElementById('userName').value.trim();
@@ -150,6 +158,10 @@ function closeEditUser() {
 }
 
 async function saveUserChanges() {
+    const user = await window.HealthHubAuth.requireAuth();
+    if (!user) {
+        return;
+    }
 
     const id =
         document.getElementById('editUserId').value;
@@ -196,6 +208,10 @@ async function saveUserChanges() {
 }
 
 async function deleteUser(id) {
+    const user = await window.HealthHubAuth.requireAuth();
+    if (!user) {
+        return;
+    }
 
     const confirmed =
         confirm('Delete this user?');

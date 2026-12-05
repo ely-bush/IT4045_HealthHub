@@ -1,8 +1,18 @@
-// ---------- TODO: Read user information ----------
+document.addEventListener('DOMContentLoaded', async () => {
+    const user = await window.HealthHubAuth.requireAuth();
+    if (!user) {
+        return;
+    }
 
-
-
-
+    const name = document.getElementById('profileName');
+    const email = document.getElementById('profileEmail');
+    if (name) {
+        name.textContent = user.name || 'HealthHub User';
+    }
+    if (email) {
+        email.textContent = user.email || '';
+    }
+});
 
 // ---------- "Add New" forms ----------
 

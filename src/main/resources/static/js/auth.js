@@ -5,17 +5,23 @@
         logout: "/auth/logout"
     };
 
-    const USER_SCOPED_INPUT_IDS = [
-        "appointmentUserId",
-        "medicationUserId",
-        "providerUserId",
-        "healthUserId"
-    ];
-
     let currentUser = null;
+    let sessionPromise = null;
 
     function getCurrentUser() {
         return currentUser;
+    }
+
+    function loginDestination() {
+        const requested = new URLSearchParams(location.search).get("next");
+        const allowedPages = [
+            "care-team.html",
+            "appointments.html",
+            "medications.html",
+            "problems.html",
+            "profile.html"
+        ];
+        return allowedPages.includes(requested) ? requested : "appointments.html";
     }
 
     function setError(message) {
@@ -25,54 +31,12 @@
         }
     }
 
-    function syncUserScopedInputs(user) {
-        USER_SCOPED_INPUT_IDS.forEach((id) => {
-            const input = document.getElementById(id);
-            if (!input) {
-                return;
-            }
-            if (user && user.id) {
-                input.value = user.id;
-                input.readOnly = true;
-            } else {
-                input.value = "";
-                input.readOnly = false;
-            }
-        });
-    }
-
     function renderAuthState(user) {
         currentUser = user || null;
-
-        const loginForm = document.getElementById("login-form");
-        const sessionInfo = document.getElementById("user-session-info");
-        const userNameEl = document.getElementById("current-user-name");
-
-        if (currentUser) {
-            if (loginForm) {
-                loginForm.style.display = "none";
-                loginForm.reset();
-            }
-            if (sessionInfo) {
-                sessionInfo.style.display = "";
-            }
-            if (userNameEl) {
-                userNameEl.textContent = currentUser.name || currentUser.email || "User";
-            }
-            setError("");
-        } else {
-            if (loginForm) {
-                loginForm.style.display = "";
-            }
-            if (sessionInfo) {
-                sessionInfo.style.display = "none";
-            }
-            if (userNameEl) {
-                userNameEl.textContent = "";
-            }
+        const userLink = document.getElementById("currentUserLink");
+        if (userLink && currentUser) {
+            userLink.textContent = currentUser.name || currentUser.email || "User";
         }
-
-        syncUserScopedInputs(currentUser);
         document.dispatchEvent(new CustomEvent("auth:changed", { detail: { user: currentUser } }));
     }
 
@@ -88,10 +52,46 @@
             const user = await response.json();
             renderAuthState(user);
             return user;
-        } catch (err) {
+        } catch (error) {
             renderAuthState(null);
             return null;
         }
+    }
+
+    function requireAuth() {
+        if (!sessionPromise) {
+            sessionPromise = checkSession();
+        }
+        return sessionPromise.then((user) => {
+            if (!user) {
+                const next = `${location.pathname.split("/").pop()}${location.search}`;
+                location.replace(`login.html?next=${encodeURIComponent(next)}`);
+            }
+            return user;
+        });
+    }
+
+    async function resolveUserIdByEmail(email) {
+        const normalizedEmail = email.trim().toLowerCase();
+        if (!normalizedEmail) {
+            return null;
+        }
+
+        const response = await fetch("/users", {
+            credentials: "same-origin"
+        });
+        if (!response.ok) {
+            throw new Error(`Unable to look up user email: status ${response.status}`);
+        }
+
+        const users = await response.json();
+        if (!Array.isArray(users)) {
+            throw new Error("User lookup returned an invalid response.");
+        }
+        const matchedUser = users.find((user) =>
+            typeof user.email === "string" && user.email.trim().toLowerCase() === normalizedEmail
+        );
+        return matchedUser ? matchedUser.id : null;
     }
 
     async function handleLoginSubmit(event) {
@@ -124,6 +124,7 @@
             }
 
             renderAuthState(data);
+            location.replace(loginDestination());
         } catch (err) {
             setError("Unable to reach the server. Please try again.");
         }
@@ -132,12 +133,18 @@
     async function handleLogoutClick() {
         setError("");
         try {
-            await fetch(AUTH_ENDPOINTS.logout, {
+            const response = await fetch(AUTH_ENDPOINTS.logout, {
                 method: "POST",
                 credentials: "same-origin"
             });
-        } finally {
+            if (!response.ok) {
+                throw new Error(`Logout failed with status ${response.status}`);
+            }
             renderAuthState(null);
+            location.replace("login.html");
+        } catch (error) {
+            console.error(error);
+            window.alert("Unable to log out. Please try again.");
         }
     }
 
@@ -152,55 +159,80 @@
             logoutBtn.addEventListener("click", handleLogoutClick);
         }
 
-        checkSession();
+        sessionPromise = checkSession();
+        if (loginForm) {
+            sessionPromise.then((user) => {
+                if (user) {
+                    location.replace(loginDestination());
+                }
+            });
+        } else {
+            sessionPromise.then((user) => {
+                if (!user) {
+                    const next = `${location.pathname.split("/").pop()}${location.search}`;
+                    location.replace(`login.html?next=${encodeURIComponent(next)}`);
+                }
+            });
+        }
     });
 
     window.HealthHubAuth = {
         checkSession,
-        getCurrentUser
+        getCurrentUser,
+        requireAuth,
+        resolveUserIdByEmail
     };
 
-    const toggleChangePwBtn = document.getElementById("toggle-change-password-btn");
-    const changePwForm = document.getElementById("change-password-form");
-    const changePwMsg = document.getElementById("change-password-message");
+    document.addEventListener("DOMContentLoaded", () => {
+        const toggleChangePwBtn = document.getElementById("toggle-change-password-btn");
+        const changePwForm = document.getElementById("change-password-form");
+        const changePwMsg = document.getElementById("change-password-message");
 
-    if (toggleChangePwBtn && changePwForm) {
-        toggleChangePwBtn.addEventListener("click", () => {
-            changePwForm.style.display = changePwForm.style.display === "none" ? "" : "none";
-            if (changePwMsg) {
-                changePwMsg.textContent = "";
-            }
-        });
-    }
-
-    if (changePwForm) {
-        changePwForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            if (!currentUser || !currentUser.id) {
-                return;
-            }
-            const oldPassword = document.getElementById("old-password")?.value || "";
-            const newPassword = document.getElementById("new-password")?.value || "";
-
-            const response = await fetch(`/users/${currentUser.id}/change-password`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "same-origin",
-                body: JSON.stringify({ oldPassword, newPassword })
-            });
-
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) {
+        if (toggleChangePwBtn && changePwForm) {
+            toggleChangePwBtn.addEventListener("click", () => {
+                changePwForm.style.display = changePwForm.style.display === "none" ? "" : "none";
                 if (changePwMsg) {
-                    changePwMsg.textContent = data.error || "Could not update password.";
+                    changePwMsg.textContent = "";
                 }
-                return;
-            }
+            });
+        }
 
-            changePwForm.reset();
-            if (changePwMsg) {
-                changePwMsg.textContent = "Password updated.";
-            }
-        });
-    }
+        if (changePwForm) {
+            changePwForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                if (!currentUser || !currentUser.id) {
+                    return;
+                }
+                const oldPassword = document.getElementById("old-password").value;
+                const newPassword = document.getElementById("new-password").value;
+
+                try {
+                    const response = await fetch(`/users/${currentUser.id}/change-password`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({ oldPassword, newPassword })
+                    });
+
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        if (changePwMsg) {
+                            changePwMsg.textContent = data.error || "Could not update password.";
+                        }
+                        return;
+                    }
+
+                    changePwForm.reset();
+                    if (changePwMsg) {
+                        changePwMsg.textContent = "Password updated.";
+                    }
+                } catch (error) {
+                    console.error(error);
+                    if (changePwMsg) {
+                        changePwMsg.textContent = "Unable to reach the server. Please try again.";
+                    }
+                }
+            });
+        }
+    });
 })();

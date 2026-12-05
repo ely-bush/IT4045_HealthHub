@@ -1,7 +1,7 @@
 //header and nav bar
 
 const NAV_LINKS = [
-    {href: 'index.html',        label: 'Home'},
+    {href: 'appointments.html', label: 'Home'},
     {href: 'care-team.html',    label: 'Care Team'},
     {href: 'appointments.html', label: 'Appointments'},
     {href: 'medications.html',  label: 'Medications'},
@@ -10,7 +10,7 @@ const NAV_LINKS = [
 ];
 
 (function () {
-    const currentPage = location.pathname.split('/').pop() || 'index.html';
+    const currentPage = location.pathname.split('/').pop() || 'appointments.html';
 
     const navLinks = NAV_LINKS.map(link => {
         const isActive = link.href === currentPage;
@@ -20,12 +20,10 @@ const NAV_LINKS = [
     const layoutHtml = `
 <header class="site-header">
     <div class="header-inner">
-        <a href="index.html" class="logo">HealthHub</a>
- 
-<!-- TODO: build login/logout functions -->
+        <a href="appointments.html" class="logo">HealthHub</a>
         <div id="sessionBox" class="session">
             <span>Logged in as <a href="profile.html" id="currentUserLink">Guest</a></span>
-            <button type="button" class="btn btn-ghost btn-small" title="Coming soon">Log out</button>
+            <button type="button" id="logout-btn" class="btn btn-ghost btn-small">Log out</button>
         </div>
     </div>
 </header>
