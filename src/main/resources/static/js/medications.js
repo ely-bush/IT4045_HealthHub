@@ -91,7 +91,13 @@ async function createMedication() {
         // clear the boxes and reload the table
         ['medicationName', 'medicationDosage', 'medicationRefill',
             'medicationInstructions', 'medicationUserEmail']
-            .forEach(id => document.getElementById(id).value = '');
+            .forEach(id => {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.value = '';
+                }
+            });
+
         loadMedications();
     } catch (error) {
         console.error(error);
