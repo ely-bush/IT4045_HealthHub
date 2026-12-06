@@ -111,8 +111,12 @@ async function createProvider() {
         }
 
         //Clear input
-        ['providerName', 'providerSpecialty', 'providerContact', 'providerUserEmail'].forEach(id => document.getElementById(id).value = '');
-
+        ['providerName', 'providerSpecialty', 'providerContact', 'providerUserEmail'].forEach(id => {
+            const input = document.getElementById(id);
+            if (input) {
+                input.value = '';
+            }
+        });
         loadProviders();
     } catch (error) {
         console.error(error);
