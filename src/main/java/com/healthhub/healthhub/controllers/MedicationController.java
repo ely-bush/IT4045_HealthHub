@@ -1,12 +1,9 @@
 package com.healthhub.healthhub.controllers;
 
 import com.healthhub.healthhub.dtos.MedicationDto;
-import com.healthhub.healthhub.entities.Medication;
-import com.healthhub.healthhub.entities.User;
-import com.healthhub.healthhub.mappers.MedicationMapper;
-import com.healthhub.healthhub.repositories.MedicationRepository;
-import com.healthhub.healthhub.repositories.UserRepository;
+import com.healthhub.healthhub.services.MedicationService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,77 +11,82 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * REST controller for retrieving and managing medications.
+ */
 @RestController
 @RequestMapping("/medications")
+@RequiredArgsConstructor
 public class MedicationController {
-    private final MedicationRepository medicationRepository;
-    private final UserRepository userRepository;
-    private final MedicationMapper medicationMapper;
+    private final MedicationService medicationService;
 
-    public MedicationController(MedicationRepository medicationRepository,
-                                UserRepository userRepository,
-                                MedicationMapper medicationMapper) {
-        this.medicationRepository = medicationRepository;
-        this.userRepository = userRepository;
-        this.medicationMapper = medicationMapper;
-    }
-
-
+    /**
+     * Retrieves all medications, optionally filtered by user.
+     *
+     * @param userId optional UUID of the user whose medications to retrieve
+     * @return the matching medications
+     */
     @GetMapping
     public List<MedicationDto> getAllMedications(
             @RequestParam(name = "userId", required = false) UUID userId) {
-        List<Medication> medications = (userId == null)
-                ? medicationRepository.findAll()
-                : medicationRepository.findByUser_Id(userId);
-        return medications.stream().map(medicationMapper::toDto).toList();
+        return medicationService.getAllMedications(userId);
     }
 
-
+    /**
+     * Retrieves a medication by its UUID.
+     *
+     * @param id the medication UUID
+     * @return {@code 200 OK} with the medication, or {@code 404 Not Found} if it does not exist
+     */
     @GetMapping("/{id}")
     public ResponseEntity<MedicationDto> getMedication(@PathVariable UUID id) {
-        return medicationRepository.findById(id)
-                .map(m -> ResponseEntity.ok(medicationMapper.toDto(m)))
+        return medicationService.getMedicationById(id)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-
+    /**
+     * Creates a medication for an existing user.
+     *
+     * @param medicationDto the medication data to create
+     * @return {@code 201 Created} with the medication, or {@code 400 Bad Request} if its user does not exist
+     */
     @PostMapping
     public ResponseEntity<MedicationDto> createMedication(@Valid @RequestBody MedicationDto medicationDto) {
-        User user = userRepository.findById(medicationDto.getUserId()).orElse(null);
-        if (user == null) {
-            return ResponseEntity.badRequest().build();
-        }
-        Medication medication = medicationMapper.toEntity(medicationDto);
-        medication.setUser(user);
-        medicationRepository.save(medication);
-        return ResponseEntity.status(HttpStatus.CREATED).body(medicationMapper.toDto(medication));
+        return medicationService.createMedication(medicationDto)
+                .map(medication -> ResponseEntity.status(HttpStatus.CREATED).body(medication))
+                .orElse(ResponseEntity.badRequest().build());
     }
 
-
+    /**
+     * Updates an existing medication.
+     *
+     * @param id the medication UUID
+     * @param medicationDto the updated medication data
+     * @return {@code 200 OK} with the updated medication, {@code 404 Not Found} if the medication
+     * does not exist, or {@code 400 Bad Request} if its user does not exist
+     */
     @PutMapping("/{id}")
     public ResponseEntity<MedicationDto> updateMedication(@PathVariable UUID id,
                                                           @Valid @RequestBody MedicationDto medicationDto) {
-        Medication medication = medicationRepository.findById(id).orElse(null);
-        if (medication == null) {
-            return ResponseEntity.notFound().build();
-        }
-        User user = userRepository.findById(medicationDto.getUserId()).orElse(null);
-        if (user == null) {
-            return ResponseEntity.badRequest().build();
-        }
-        medicationMapper.update(medicationDto, medication);
-        medication.setUser(user);
-        medicationRepository.save(medication);
-        return ResponseEntity.ok(medicationMapper.toDto(medication));
+        MedicationService.UpdateResult result = medicationService.updateMedication(id, medicationDto);
+        return switch (result.status()) {
+            case UPDATED -> ResponseEntity.ok(result.medication());
+            case MEDICATION_NOT_FOUND -> ResponseEntity.notFound().build();
+            case USER_NOT_FOUND -> ResponseEntity.badRequest().build();
+        };
     }
 
-
+    /**
+     * Deletes a medication by its UUID.
+     *
+     * @param id the medication UUID
+     * @return {@code 204 No Content} if deleted, or {@code 404 Not Found} if it does not exist
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMedication(@PathVariable UUID id) {
-        if (!medicationRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        medicationRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+        return medicationService.deleteMedication(id)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 }

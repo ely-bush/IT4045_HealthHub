@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Problems | HealthHub</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Header and Nav -->
+<script src="js/layout.js"></script>
+
+<main class="page">
+
+    <h1 class="view-title">Problems</h1>
+    <p class="view-subtitle">Conditions, symptoms and family history.</p>
+
+    <div class="card">
+        <h2>Health Problems</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Condition</th>
+                    <th>Symptoms</th>
+                    <th>Family History</th>
+                    <th>User ID</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="healthLogTable">
+                <tr class="empty-row"><td colspan="5">No problems recorded.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-actions">
+            <button class="btn" onclick="toggleForm('healthLogForm')"><span aria-hidden="true">+</span> Add New</button>
+        </div>
+        <div id="healthLogForm" class="add-form">
+            <h3>Add a Problem</h3>
+            <div class="form-grid">
+                <label>Condition
+                    <input type="text" id="healthCondition" placeholder="Asthma">
+                </label>
+                <label>Symptoms
+                    <input type="text" id="healthSymptoms" placeholder="Shortness of breath">
+                </label>
+                <label class="span-2">Family History
+                    <input type="text" id="healthFamilyHistory" placeholder="Mother, grandfather">
+                </label>
+            </div>
+            <div class="button-row">
+                <button class="btn" onclick="createHealthLog()">Save Problem</button>
+                <button class="btn btn-secondary" onclick="toggleForm('healthLogForm')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/healthlogs.js"></script>
+
+</body>
+</html>

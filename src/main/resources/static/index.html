@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthHub Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>HealthHub Admin Dashboard</h1>
+        <p>Administrative management for users, appointments, medications, providers, and health logs.</p>
+        <a href="home.html">Go to Patient Portal</a>
+        <p>Signed in as <strong id="currentUserLink"></strong> <button type="button" id="logout-btn">Log Out</button></p>
+    </header>
+
+    <!-- USERS -->
+
+    <section class="card">
+
+        <h2>Users</h2>
+
+        <div class="form-group">
+
+            <input
+                    type="text"
+                    id="userName"
+                    placeholder="Name"
+                    required>
+
+            <input
+                    type="email"
+                    id="userEmail"
+                    placeholder="Email"
+                    required>
+
+            <input
+                    type="password"
+                    id="userPassword"
+                    placeholder="Password"
+                    required>
+
+            <button type="button" onclick="createUser()">
+                Add User
+            </button>
+
+            <button type="button" onclick="loadUsers()">
+                Refresh
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody id="userTable">
+            </tbody>
+
+        </table>
+
+        <div id="editUserPanel" class="edit-panel">
+
+            <h3>Edit User</h3>
+
+            <input
+                    type="hidden"
+                    id="editUserId">
+
+            <label for="editUserName">
+                Name
+            </label>
+
+            <input
+                    type="text"
+                    id="editUserName">
+
+            <label for="editUserEmail">
+                Email
+            </label>
+
+            <input
+                    type="email"
+                    id="editUserEmail">
+
+            <div class="button-row">
+
+                <button type="button" onclick="saveUserChanges()">
+                    Save Changes
+                </button>
+
+                <button type="button" onclick="closeEditUser()">
+                    Cancel
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- APPOINTMENTS -->
+
+    <section class="card">
+
+        <h2>Appointments</h2>
+
+        <div class="form-group">
+
+            <input
+                    type="datetime-local"
+                    id="appointmentDateTime"
+                    required>
+
+            <input
+                    type="text"
+                    id="appointmentLocation"
+                    placeholder="Location"
+                    required>
+
+            <input
+                    type="text"
+                    id="appointmentNotes"
+                    placeholder="Notes">
+
+            <input
+                    type="email"
+                    id="appointmentUserEmail"
+                    placeholder="User Email"
+                    required>
+
+            <button type="button" onclick="createAppointment()">
+                Add Appointment
+            </button>
+
+            <button type="button" onclick="loadAppointments()">
+                Refresh
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Date/Time</th>
+                <th>Location</th>
+                <th>Notes</th>
+                <th>User ID</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody id="appointmentTable">
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <!-- MEDICATIONS -->
+
+    <section class="card">
+
+        <h2>Medications</h2>
+
+        <div class="form-group">
+
+            <input
+                    type="text"
+                    id="medicationName"
+                    placeholder="Medication Name"
+                    required>
+
+            <input
+                    type="text"
+                    id="medicationDosage"
+                    placeholder="Dosage"
+                    required>
+
+            <input
+                    type="text"
+                    id="medicationRefill"
+                    placeholder="Refill Schedule">
+
+            <input
+                    type="text"
+                    id="medicationInstructions"
+                    placeholder="Instructions">
+
+            <input
+                    type="email"
+                    id="medicationUserEmail"
+                    placeholder="User Email"
+                    required>
+
+            <button type="button" onclick="createMedication()">
+                Add Medication
+            </button>
+
+            <button type="button" onclick="loadMedications()">
+                Refresh
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Dosage</th>
+                <th>Refill Schedule</th>
+                <th>User ID</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody id="medicationTable">
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <!-- PROVIDERS -->
+
+    <section class="card">
+
+        <h2>Providers</h2>
+
+        <div class="form-group">
+
+            <input
+                    type="text"
+                    id="providerName"
+                    placeholder="Provider Name"
+                    required>
+
+            <input
+                    type="text"
+                    id="providerSpecialty"
+                    placeholder="Specialty">
+
+            <input
+                    type="text"
+                    id="providerContact"
+                    placeholder="Contact Info">
+
+            <input
+                    type="email"
+                    id="providerUserEmail"
+                    placeholder="User Email"
+                    required>
+
+            <button type="button" onclick="createProvider()">
+                Add Provider
+            </button>
+
+            <button type="button" onclick="loadProviders()">
+                Refresh
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Specialty</th>
+                <th>Contact</th>
+                <th>User ID</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody id="providerTable">
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <!-- HEALTH LOGS -->
+
+    <section class="card">
+
+        <h2>Health Logs</h2>
+
+        <div class="form-group">
+
+            <input
+                    type="text"
+                    id="healthCondition"
+                    placeholder="Condition"
+                    required>
+
+            <input
+                    type="text"
+                    id="healthSymptoms"
+                    placeholder="Symptoms">
+
+            <input
+                    type="text"
+                    id="healthFamilyHistory"
+                    placeholder="Family History">
+
+            <input
+                    type="email"
+                    id="healthUserEmail"
+                    placeholder="User Email"
+                    required>
+
+            <button type="button" onclick="createHealthLog()">
+                Add Health Log
+            </button>
+
+            <button type="button" onclick="loadHealthLogs()">
+                Refresh
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Condition</th>
+                <th>Symptoms</th>
+                <th>Family History</th>
+                <th>User ID</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody id="healthLogTable">
+            </tbody>
+
+        </table>
+
+    </section>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/users.js"></script>
+<script src="js/appointments.js"></script>
+<script src="js/medications.js"></script>
+<script src="js/providers.js"></script>
+<script src="js/healthlogs.js"></script>
+
+</body>
+</html>

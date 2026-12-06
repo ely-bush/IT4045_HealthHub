@@ -1,12 +1,9 @@
 package com.healthhub.healthhub.controllers;
 
 import com.healthhub.healthhub.dtos.ProviderDto;
-import com.healthhub.healthhub.entities.Provider;
-import com.healthhub.healthhub.entities.User;
-import com.healthhub.healthhub.mappers.ProviderMapper;
-import com.healthhub.healthhub.repositories.ProviderRepository;
-import com.healthhub.healthhub.repositories.UserRepository;
+import com.healthhub.healthhub.services.ProviderService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,77 +11,82 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * REST controller for retrieving and managing healthcare providers.
+ */
 @RestController
 @RequestMapping("/providers")
+@RequiredArgsConstructor
 public class ProviderController {
-    private final ProviderRepository providerRepository;
-    private final UserRepository userRepository;
-    private final ProviderMapper providerMapper;
+    private final ProviderService providerService;
 
-    public ProviderController(ProviderRepository providerRepository,
-                              UserRepository userRepository,
-                              ProviderMapper providerMapper) {
-        this.providerRepository = providerRepository;
-        this.userRepository = userRepository;
-        this.providerMapper = providerMapper;
-    }
-
-
+    /**
+     * Retrieves all providers, optionally filtered by user.
+     *
+     * @param userId optional UUID of the user whose providers to retrieve
+     * @return the matching providers
+     */
     @GetMapping
     public List<ProviderDto> getAllProviders(
             @RequestParam(name = "userId", required = false) UUID userId) {
-        List<Provider> providers = (userId == null)
-                ? providerRepository.findAll()
-                : providerRepository.findByUser_Id(userId);
-        return providers.stream().map(providerMapper::toDto).toList();
+        return providerService.getAllProviders(userId);
     }
 
-
+    /**
+     * Retrieves a provider by its UUID.
+     *
+     * @param id the provider UUID
+     * @return {@code 200 OK} with the provider, or {@code 404 Not Found} if it does not exist
+     */
     @GetMapping("/{id}")
     public ResponseEntity<ProviderDto> getProvider(@PathVariable UUID id) {
-        return providerRepository.findById(id)
-                .map(p -> ResponseEntity.ok(providerMapper.toDto(p)))
+        return providerService.getProviderById(id)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-
+    /**
+     * Creates a provider for an existing user.
+     *
+     * @param providerDto the provider data to create
+     * @return {@code 201 Created} with the provider, or {@code 400 Bad Request} if its user does not exist
+     */
     @PostMapping
     public ResponseEntity<ProviderDto> createProvider(@Valid @RequestBody ProviderDto providerDto) {
-        User user = userRepository.findById(providerDto.getUserId()).orElse(null);
-        if (user == null) {
-            return ResponseEntity.badRequest().build();
-        }
-        Provider provider = providerMapper.toEntity(providerDto);
-        provider.setUser(user);
-        providerRepository.save(provider);
-        return ResponseEntity.status(HttpStatus.CREATED).body(providerMapper.toDto(provider));
+        return providerService.createProvider(providerDto)
+                .map(provider -> ResponseEntity.status(HttpStatus.CREATED).body(provider))
+                .orElse(ResponseEntity.badRequest().build());
     }
 
-
+    /**
+     * Updates an existing provider.
+     *
+     * @param id the provider UUID
+     * @param providerDto the updated provider data
+     * @return {@code 200 OK} with the updated provider, {@code 404 Not Found} if the provider
+     * does not exist, or {@code 400 Bad Request} if its user does not exist
+     */
     @PutMapping("/{id}")
     public ResponseEntity<ProviderDto> updateProvider(@PathVariable UUID id,
                                                       @Valid @RequestBody ProviderDto providerDto) {
-        Provider provider = providerRepository.findById(id).orElse(null);
-        if (provider == null) {
-            return ResponseEntity.notFound().build();
-        }
-        User user = userRepository.findById(providerDto.getUserId()).orElse(null);
-        if (user == null) {
-            return ResponseEntity.badRequest().build();
-        }
-        providerMapper.update(providerDto, provider);
-        provider.setUser(user);
-        providerRepository.save(provider);
-        return ResponseEntity.ok(providerMapper.toDto(provider));
+        ProviderService.UpdateResult result = providerService.updateProvider(id, providerDto);
+        return switch (result.status()) {
+            case UPDATED -> ResponseEntity.ok(result.provider());
+            case PROVIDER_NOT_FOUND -> ResponseEntity.notFound().build();
+            case USER_NOT_FOUND -> ResponseEntity.badRequest().build();
+        };
     }
 
-
+    /**
+     * Deletes a provider by its UUID.
+     *
+     * @param id the provider UUID
+     * @return {@code 204 No Content} if deleted, or {@code 404 Not Found} if it does not exist
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProvider(@PathVariable UUID id) {
-        if (!providerRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        providerRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+        return providerService.deleteProvider(id)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 }

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments | HealthHub</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Header and Nav -->
+<script src="js/layout.js"></script>
+
+<main class="page">
+
+    <h1 class="view-title">Appointments</h1>
+    <p class="view-subtitle">Your upcoming visits and where to go.</p>
+
+    <div class="card">
+        <h2>Upcoming Appointments</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Location</th>
+                    <th>Notes</th>
+                    <th>User ID</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="appointmentTable">
+                <tr class="empty-row"><td colspan="5">No upcoming appointments.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-actions">
+            <button class="btn" onclick="toggleForm('appointmentForm')"><span aria-hidden="true">+</span> Add New</button>
+        </div>
+        <div id="appointmentForm" class="add-form">
+            <h3>Add an Appointment</h3>
+            <div class="form-grid">
+                <label>Date &amp; Time
+                    <input type="datetime-local" id="appointmentDateTime">
+                </label>
+                <label>Location
+                    <input type="text" id="appointmentLocation" placeholder="City Clinic, Room 204">
+                </label>
+                <label class="span-2">Notes
+                    <input type="text" id="appointmentNotes" placeholder="Annual checkup, bring insurance card">
+                </label>
+            </div>
+            <div class="button-row">
+                <button class="btn" onclick="createAppointment()">Save Appointment</button>
+                <button class="btn btn-secondary" onclick="toggleForm('appointmentForm')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/appointments.js"></script>
+
+</body>
+</html>
