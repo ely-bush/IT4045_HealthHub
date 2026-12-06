@@ -13,6 +13,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Service layer for retrieving and managing health logs.
+ */
 @Service
 @RequiredArgsConstructor
 public class HealthLogService {
@@ -20,6 +23,12 @@ public class HealthLogService {
     private final UserRepository userRepository;
     private final HealthLogMapper healthLogMapper;
 
+    /**
+     * Retrieves all health logs, optionally filtered by user.
+     *
+     * @param userId optional UUID of the user whose health logs to retrieve
+     * @return the matching health logs mapped to DTOs
+     */
     public List<HealthLogDto> getAllHealthLogs(UUID userId) {
         List<HealthLog> healthLogs = userId == null
                 ? healthLogRepository.findAll()
@@ -27,10 +36,22 @@ public class HealthLogService {
         return healthLogs.stream().map(healthLogMapper::toDto).toList();
     }
 
+    /**
+     * Finds a health log by its UUID.
+     *
+     * @param id the health log UUID
+     * @return an {@link Optional} containing the health log DTO, or empty if not found
+     */
     public Optional<HealthLogDto> getHealthLogById(UUID id) {
         return healthLogRepository.findById(id).map(healthLogMapper::toDto);
     }
 
+    /**
+     * Creates a health log for an existing user.
+     *
+     * @param healthLogDto the health log data to create
+     * @return an {@link Optional} containing the saved health log, or empty if its user does not exist
+     */
     public Optional<HealthLogDto> createHealthLog(HealthLogDto healthLogDto) {
         Optional<User> user = userRepository.findById(healthLogDto.getUserId());
         if (user.isEmpty()) {
@@ -42,6 +63,14 @@ public class HealthLogService {
         return Optional.of(healthLogMapper.toDto(healthLogRepository.save(healthLog)));
     }
 
+    /**
+     * Updates a health log and its user association.
+     *
+     * @param id the health log UUID
+     * @param healthLogDto the updated health log data
+     * @return an {@link UpdateResult} indicating whether the health log was updated, the health log
+     * was not found, or the specified user was not found
+     */
     public UpdateResult updateHealthLog(UUID id, HealthLogDto healthLogDto) {
         Optional<HealthLog> existingHealthLog = healthLogRepository.findById(id);
         if (existingHealthLog.isEmpty()) {
@@ -61,6 +90,12 @@ public class HealthLogService {
                 healthLogMapper.toDto(healthLogRepository.save(healthLog)));
     }
 
+    /**
+     * Deletes a health log if it exists.
+     *
+     * @param id the health log UUID
+     * @return {@code true} if deleted, or {@code false} if no health log has that UUID
+     */
     public boolean deleteHealthLog(UUID id) {
         if (!healthLogRepository.existsById(id)) {
             return false;
@@ -69,12 +104,21 @@ public class HealthLogService {
         return true;
     }
 
+    /**
+     * Outcomes supported by a health log update operation.
+     */
     public enum UpdateStatus {
         UPDATED,
         HEALTH_LOG_NOT_FOUND,
         USER_NOT_FOUND
     }
 
+    /**
+     * Result of a health log update operation.
+     *
+     * @param status the outcome of the update
+     * @param healthLog the updated health log, or {@code null} if the update failed
+     */
     public record UpdateResult(UpdateStatus status, HealthLogDto healthLog) {
     }
 }
