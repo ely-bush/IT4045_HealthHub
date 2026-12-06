@@ -1,7 +1,7 @@
 //header and nav bar
 
 const NAV_LINKS = [
-    {href: 'appointments.html', label: 'Home'},
+    {href: 'home.html',         label: 'Home'},
     {href: 'care-team.html',    label: 'Care Team'},
     {href: 'appointments.html', label: 'Appointments'},
     {href: 'medications.html',  label: 'Medications'},
@@ -20,7 +20,7 @@ const NAV_LINKS = [
     const layoutHtml = `
 <header class="site-header">
     <div class="header-inner">
-        <a href="appointments.html" class="logo">HealthHub</a>
+        <a href="home.html" class="logo">HealthHub</a>
         <div id="sessionBox" class="session">
             <span>Logged in as <a href="profile.html" id="currentUserLink">Guest</a></span>
             <button type="button" id="logout-btn" class="btn btn-ghost btn-small">Log out</button>

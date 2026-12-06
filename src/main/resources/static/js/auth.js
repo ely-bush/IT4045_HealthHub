@@ -15,13 +15,14 @@
     function loginDestination() {
         const requested = new URLSearchParams(location.search).get("next");
         const allowedPages = [
+            "home.html",
             "care-team.html",
             "appointments.html",
             "medications.html",
             "problems.html",
             "profile.html"
         ];
-        return allowedPages.includes(requested) ? requested : "appointments.html";
+        return allowedPages.includes(requested) ? requested : "home.html";
     }
 
     function setError(message) {

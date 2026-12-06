@@ -625,6 +625,16 @@ button:focus-visible,
     color: #8a6a00;
 }
 
+.tag-problem {
+    background: #fdeeee;
+    color: #a33a3a;
+}
+
+/* Home page: one line per upcoming appointment */
+.home-appointment + .home-appointment {
+    margin-top: 8px;
+}
+
 /* Default row when table empty */
 .empty-row td {
     text-align: center !important;

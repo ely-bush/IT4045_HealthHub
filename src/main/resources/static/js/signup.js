@@ -67,7 +67,7 @@ async function createAccount(event) {
         if (loginResponse.ok) {
             showMessage('Account created!', false);
             setTimeout(function () {
-                window.location.href = 'appointments.html';
+                window.location.href = 'home.html';
             }, 1000);
         } else {
             showMessage('Account created.', false);
